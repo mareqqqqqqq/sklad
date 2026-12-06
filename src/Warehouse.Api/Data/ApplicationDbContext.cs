@@ -12,8 +12,9 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Depositor> Depositors => Set<Depositor>();
     public DbSet<StorageAgreement> StorageAgreements => Set<StorageAgreement>();
-    public DbSet<CellType> CellTypes => Set<CellType>(); 
-    
+    public DbSet<CellType> CellTypes => Set<CellType>();
+    public DbSet<StorageMode> StorageModes => Set<StorageMode>();
+    public DbSet<Position> Positions => Set<Position>(); 
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -66,6 +67,41 @@ public class ApplicationDbContext : DbContext
                 t.HasCheckConstraint("ck_cell_max_length", "max_length > 0 AND max_width > 0 AND max_height > 0");
                 t.HasCheckConstraint("ck_cell_load_capacity", "load_capacity > 0");
             }); 
+        });
+
+        modelBuilder.Entity<StorageMode>(entity =>
+        {
+            entity.HasKey(m => m.StorageModeCode);
+
+            entity.Property(m => m.Name).HasMaxLength(50);
+            
+            entity.HasIndex(m => m.Name).IsUnique();
+            
+            entity.Property(m => m.MinTemperature).HasPrecision(4, 1);
+            entity.Property(m => m.MaxTemperature).HasPrecision(4, 1);
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_storage_mode_code", "storage_mode_code > 0");
+                t.HasCheckConstraint("ck_min_tmp_max_tmp", "min_temperature < max_temperature ");
+                t.HasCheckConstraint("ck_min_humidity", "min_humidity >= 0 AND min_humidity <= 100");
+                t.HasCheckConstraint("ck_max_humidity", "max_humidity >= 0 AND max_humidity <= 100");
+                t.HasCheckConstraint("ck_min_max_humidity", "min_humidity < max_humidity");
+            });
+        });
+
+        modelBuilder.Entity<Position>(entity =>
+        {
+            entity.HasKey(p => p.PositionCode);
+
+            entity.Property(p => p.Name).HasMaxLength(100);
+
+            entity.HasIndex(p => p.Name).IsUnique();
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_position_code", "position_code > 0");
+            });
         });
     }
 }

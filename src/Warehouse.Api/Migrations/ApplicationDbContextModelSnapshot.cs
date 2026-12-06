@@ -112,6 +112,34 @@ namespace Warehouse.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Warehouse.Api.Models.Position", b =>
+                {
+                    b.Property<int>("PositionCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("position_code");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PositionCode"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("PositionCode")
+                        .HasName("pk_positions");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_positions_name");
+
+                    b.ToTable("positions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_position_code", "position_code > 0");
+                        });
+                });
+
             modelBuilder.Entity("Warehouse.Api.Models.StorageAgreement", b =>
                 {
                     b.Property<string>("AgreementNumber")
@@ -142,6 +170,60 @@ namespace Warehouse.Api.Migrations
                     b.ToTable("storage_agreements", null, t =>
                         {
                             t.HasCheckConstraint("ck_storage_agreement_dates", "end_date >= start_date");
+                        });
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.StorageMode", b =>
+                {
+                    b.Property<int>("StorageModeCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("storage_mode_code");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("StorageModeCode"));
+
+                    b.Property<int>("MaxHumidity")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_humidity");
+
+                    b.Property<decimal>("MaxTemperature")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("numeric(4,1)")
+                        .HasColumnName("max_temperature");
+
+                    b.Property<int>("MinHumidity")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_humidity");
+
+                    b.Property<decimal>("MinTemperature")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("numeric(4,1)")
+                        .HasColumnName("min_temperature");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.HasKey("StorageModeCode")
+                        .HasName("pk_storage_modes");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_storage_modes_name");
+
+                    b.ToTable("storage_modes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_max_humidity", "max_humidity >= 0 AND max_humidity <= 100");
+
+                            t.HasCheckConstraint("ck_min_humidity", "min_humidity >= 0 AND min_humidity <= 100");
+
+                            t.HasCheckConstraint("ck_min_max_humidity", "min_humidity < max_humidity");
+
+                            t.HasCheckConstraint("ck_min_tmp_max_tmp", "min_temperature < max_temperature ");
+
+                            t.HasCheckConstraint("ck_storage_mode_code", "storage_mode_code > 0");
                         });
                 });
 
