@@ -35,5 +35,25 @@ public class DepositorsController : ControllerBase
         return Ok(depositor);
     }
 
+    [HttpGet]
+    public async Task<ActionResult<List<DepositorDto>>> GetAllDepositorsAsync()
+    {
+        var depositors = await _depositorService.GetAllDepositorsAsync();
+        return Ok(depositors);
+    }
+
+    [HttpDelete("{inn}")]
+    public async Task<IActionResult> DeleteDepositorAsync(string inn)
+    {
+        var result = await _depositorService.DeleteDepositorAsync(inn);
+
+        if (result == false)
+        {
+            return NotFound();
+        }
+
+        return NoContent(); 
+    }
+
 
 }

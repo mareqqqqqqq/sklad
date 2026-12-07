@@ -52,5 +52,35 @@ public class DepositorService : IDepositorService
         {
             Inn = depositor.Inn, Name = depositor.Name, Address = depositor.Address, Phone = depositor.Phone
         };
-    } 
+    }
+
+    public async Task<List<DepositorDto>> GetAllDepositorsAsync()
+    {
+        var depositors = await _context.Depositors
+            .OrderBy(d => d.Inn)
+            .Select(d => new DepositorDto { Inn = d.Inn, Name = d.Name, Address = d.Address, Phone = d.Phone })
+            .ToListAsync();
+        return depositors;
+    }
+
+    public async Task<bool> DeleteDepositorAsync(string inn)
+    {
+        var depositor = await _context.Depositors.FirstOrDefaultAsync(d => d.Inn == inn);
+        
+        if (depositor == null)
+        {
+            return false; 
+        }
+
+        var hasAgreements = await _context.StorageAgreements.AnyAsync(a => a.DepositorInn == depositor.Inn);
+
+        if (hasAgreements)
+        {
+            throw new InvalidOperationException($"У клиента {depositor.Name} есть договоры, удалить нельзя");
+        } 
+        
+        _context.Depositors.Remove(depositor);
+        await _context.SaveChangesAsync();
+        return true;
+    }
 }
