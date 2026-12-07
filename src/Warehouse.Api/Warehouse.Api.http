@@ -1,6 +1,26 @@
-@Warehouse.Api_HostAddress = http://localhost:5224
+@host = http://localhost:5224
 
-GET {{Warehouse.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Список всех клиентов
+GET {{host}}/api/depositors
 
-###
+GET {{host}/api/depositors/0000000}
+
+### Создать клиента
+POST {{host}}/api/depositors
+Content-Type: application/json
+
+{
+  "inn": "7701234567",
+  "name": "ООО Ромашка",
+  "address": "г. Томск, ул. Ленина, 1",
+  "phone": "+79991234567"
+}
+
+### Получить клиента по ИНН
+GET {{host}}/api/depositors/7701234567
+
+### Несуществующий клиент (ждём 404)
+GET {{host}}/api/depositors/0000000000
+
+### Удалить клиента
+DELETE {{host}}/api/depositors/7701234567

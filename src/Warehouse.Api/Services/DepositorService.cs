@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Warehouse.Api.Data; 
 using Warehouse.Api.Dtos;
 using Warehouse.Api.Models; 
+using Warehouse.Api.Exceptions; 
 
 namespace Warehouse.Api.Services;
 
@@ -20,7 +21,7 @@ public class DepositorService : IDepositorService
 
         if (exists)
         {
-            throw new InvalidOperationException($"Клиент с ИНН {dto.Inn} уже существует");
+            throw new ConflictException($"Клиент с ИНН {dto.Inn} уже существует"); 
         }
 
         var depositor = new Depositor
@@ -39,13 +40,13 @@ public class DepositorService : IDepositorService
         };
     }
 
-    public async Task<DepositorDto?> GetByInnAsync(string inn)
+    public async Task<DepositorDto> GetByInnAsync(string inn)
     {
         var depositor = await _context.Depositors.FirstOrDefaultAsync(d => d.Inn == inn);
 
         if (depositor == null)
         {
-            return null;
+            throw new NotFoundException($"Клиент с ИНН {inn} не найден");
         }
 
         return new DepositorDto
@@ -63,24 +64,23 @@ public class DepositorService : IDepositorService
         return depositors;
     }
 
-    public async Task<bool> DeleteDepositorAsync(string inn)
+    public async Task DeleteDepositorAsync(string inn)
     {
         var depositor = await _context.Depositors.FirstOrDefaultAsync(d => d.Inn == inn);
         
         if (depositor == null)
         {
-            return false; 
+            throw new NotFoundException($"Поклажедатель с ИНН {inn} не найден");
         }
 
         var hasAgreements = await _context.StorageAgreements.AnyAsync(a => a.DepositorInn == depositor.Inn);
 
         if (hasAgreements)
         {
-            throw new InvalidOperationException($"У клиента {depositor.Name} есть договоры, удалить нельзя");
+            throw new ConflictException($"У клиента c ИНН {inn} есть договоры, удалить нельзя");
         } 
         
         _context.Depositors.Remove(depositor);
         await _context.SaveChangesAsync();
-        return true;
     }
 }

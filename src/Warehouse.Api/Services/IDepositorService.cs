@@ -6,7 +6,7 @@ namespace Warehouse.Api.Services;
 public interface IDepositorService
 {
     Task<DepositorDto> CreateAsync(CreateDepositorDto dto);
-    Task<DepositorDto?> GetByInnAsync(string Inn);
+    Task<DepositorDto> GetByInnAsync(string inn);
     Task<List<DepositorDto>> GetAllDepositorsAsync();
-    Task<bool> DeleteDepositorAsync(string inn);
+    Task DeleteDepositorAsync(string inn);
 }

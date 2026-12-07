@@ -21,17 +21,11 @@ public class DepositorsController : ControllerBase
         var depositor = await _depositorService.CreateAsync(dto);
         return Created($"/api/depositors/{depositor.Inn}", depositor);
     }
-
-
+    
     [HttpGet("{inn}")]
     public async Task<ActionResult<DepositorDto>> GetByInn(string inn)
     {
         var depositor = await _depositorService.GetByInnAsync(inn);
-
-        if (depositor == null)
-        {
-            return NotFound();
-        }
         return Ok(depositor);
     }
 
@@ -45,15 +39,7 @@ public class DepositorsController : ControllerBase
     [HttpDelete("{inn}")]
     public async Task<IActionResult> DeleteDepositorAsync(string inn)
     {
-        var result = await _depositorService.DeleteDepositorAsync(inn);
-
-        if (result == false)
-        {
-            return NotFound();
-        }
-
+        await _depositorService.DeleteDepositorAsync(inn);
         return NoContent(); 
     }
-
-
 }
