@@ -14,7 +14,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<StorageAgreement> StorageAgreements => Set<StorageAgreement>();
     public DbSet<CellType> CellTypes => Set<CellType>();
     public DbSet<StorageMode> StorageModes => Set<StorageMode>();
-    public DbSet<Position> Positions => Set<Position>(); 
+    public DbSet<Position> Positions => Set<Position>();
+    public DbSet<BaseRate> BaseRates => Set<BaseRate>(); 
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
