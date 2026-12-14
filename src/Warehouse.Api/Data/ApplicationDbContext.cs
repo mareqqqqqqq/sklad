@@ -17,6 +17,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Position> Positions => Set<Position>();
     public DbSet<BaseRate> BaseRates => Set<BaseRate>();
     public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<EmployeePosition> EmployeePositions => Set<EmployeePosition>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -17,7 +17,7 @@ namespace Warehouse.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -162,6 +162,74 @@ namespace Warehouse.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Warehouse.Api.Models.Employee", b =>
+                {
+                    b.Property<string>("PersonnelNumber")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("personnel_number");
+
+                    b.Property<DateOnly?>("DismissalDate")
+                        .HasColumnType("date")
+                        .HasColumnName("dismissal_date");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("full_name");
+
+                    b.Property<DateOnly>("HireDate")
+                        .HasColumnType("date")
+                        .HasColumnName("hire_date");
+
+                    b.HasKey("PersonnelNumber")
+                        .HasName("pk_employees");
+
+                    b.ToTable("employees", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_employee_dates", "dismissal_date >= hire_date");
+                        });
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.EmployeePosition", b =>
+                {
+                    b.Property<string>("PersonnelNumber")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("personnel_number");
+
+                    b.Property<int>("PositionCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("position_code");
+
+                    b.Property<DateOnly>("AssignedDate")
+                        .HasColumnType("date")
+                        .HasColumnName("assigned_date");
+
+                    b.Property<DateOnly?>("RemovedDate")
+                        .HasColumnType("date")
+                        .HasColumnName("removed_date");
+
+                    b.Property<decimal>("Salary")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("salary");
+
+                    b.HasKey("PersonnelNumber", "PositionCode", "AssignedDate")
+                        .HasName("pk_employee_positions");
+
+                    b.HasIndex("PositionCode")
+                        .HasDatabaseName("ix_employee_positions_position_code");
+
+                    b.ToTable("employee_positions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_employee_position_dates", "removed_date >= assigned_date");
+
+                            t.HasCheckConstraint("ck_employee_position_salary", "salary > 0");
+                        });
+                });
+
             modelBuilder.Entity("Warehouse.Api.Models.Position", b =>
                 {
                     b.Property<int>("PositionCode")
@@ -296,6 +364,27 @@ namespace Warehouse.Api.Migrations
                     b.Navigation("CellType");
 
                     b.Navigation("StorageMode");
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.EmployeePosition", b =>
+                {
+                    b.HasOne("Warehouse.Api.Models.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("PersonnelNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employee_positions_employees_personnel_number");
+
+                    b.HasOne("Warehouse.Api.Models.Position", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employee_positions_positions_position_code");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Position");
                 });
 
             modelBuilder.Entity("Warehouse.Api.Models.StorageAgreement", b =>
