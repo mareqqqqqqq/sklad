@@ -11,6 +11,8 @@ public class BaseRateConfiguration : IEntityTypeConfiguration<BaseRate>
         entity.HasKey(r => r.BaseRateCode);
 
         entity.HasIndex(r => new { r.CellTypeCode, r.StorageModeCode, r.StartDate }).IsUnique();
+
+        entity.Property(r => r.PricePerDay).HasPrecision(10, 2);
         
         entity.HasOne(baseRate => baseRate.CellType)
             .WithMany()
@@ -21,8 +23,7 @@ public class BaseRateConfiguration : IEntityTypeConfiguration<BaseRate>
             .WithMany()
             .HasForeignKey(storageMode => storageMode.StorageModeCode)
             .OnDelete(DeleteBehavior.Restrict);
-            
-
+        
         entity.ToTable(baseRate =>
         {
             baseRate.HasCheckConstraint("ck_base_rate_base_rate_code", "base_rate_code > 0");

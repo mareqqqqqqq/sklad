@@ -22,6 +22,56 @@ namespace Warehouse.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Warehouse.Api.Models.BaseRate", b =>
+                {
+                    b.Property<int>("BaseRateCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("base_rate_code");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("BaseRateCode"));
+
+                    b.Property<int>("CellTypeCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("cell_type_code");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<decimal>("PricePerDay")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("price_per_day");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<int>("StorageModeCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("storage_mode_code");
+
+                    b.HasKey("BaseRateCode")
+                        .HasName("pk_base_rates");
+
+                    b.HasIndex("StorageModeCode")
+                        .HasDatabaseName("ix_base_rates_storage_mode_code");
+
+                    b.HasIndex("CellTypeCode", "StorageModeCode", "StartDate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_base_rates_cell_type_code_storage_mode_code_start_date");
+
+                    b.ToTable("base_rates", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_base_rate_base_rate_code", "base_rate_code > 0");
+
+                            t.HasCheckConstraint("ck_base_rate_base_rate_dates", "end_date >= start_date");
+
+                            t.HasCheckConstraint("ck_base_rate_price_per_day", "price_per_day > 0");
+                        });
+                });
+
             modelBuilder.Entity("Warehouse.Api.Models.CellType", b =>
                 {
                     b.Property<int>("CellTypeCode")
@@ -225,6 +275,27 @@ namespace Warehouse.Api.Migrations
 
                             t.HasCheckConstraint("ck_storage_mode_code", "storage_mode_code > 0");
                         });
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.BaseRate", b =>
+                {
+                    b.HasOne("Warehouse.Api.Models.CellType", "CellType")
+                        .WithMany()
+                        .HasForeignKey("CellTypeCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_base_rates_cell_types_cell_type_code");
+
+                    b.HasOne("Warehouse.Api.Models.StorageMode", "StorageMode")
+                        .WithMany()
+                        .HasForeignKey("StorageModeCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_base_rates_storage_modes_storage_mode_code");
+
+                    b.Navigation("CellType");
+
+                    b.Navigation("StorageMode");
                 });
 
             modelBuilder.Entity("Warehouse.Api.Models.StorageAgreement", b =>
