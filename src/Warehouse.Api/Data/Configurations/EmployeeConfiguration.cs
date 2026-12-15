@@ -12,7 +12,6 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         entity.Property(e => e.PersonnelNumber).HasMaxLength(10);
         entity.Property(e => e.FullName).HasMaxLength(150); 
-        entity.Property(ep => ep.HireDate).HasDefaultValueSql("CURRENT_DATE");
         
         entity.ToTable(table =>
         {
