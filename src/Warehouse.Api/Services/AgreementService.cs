@@ -53,4 +53,49 @@ public class AgreementService : IAgreementService
             EndDate = agreement.EndDate
         };
     }
+    
+    public async Task<List<AgreementDto>> GetAllAsync(string? depositorInn)
+    {
+        var query = _context.StorageAgreements.AsQueryable();
+
+        if (depositorInn != null)
+        {
+            query = query.Where(a => a.DepositorInn == depositorInn);
+        }
+
+        return await query
+            .OrderByDescending(a => a.StartDate)
+            .Select(a => new AgreementDto
+            {
+                AgreementNumber = a.AgreementNumber,
+                DepositorInn = a.DepositorInn,
+                DepositorName = a.Depositor.Name,
+                StartDate = a.StartDate,
+                EndDate = a.EndDate
+            })
+            .ToListAsync();
+    }
+    
+    public async Task<AgreementDto> GetByNumberAsync(string agreementNumber)
+    {
+        var agreement = await _context.StorageAgreements
+            .Where(a => a.AgreementNumber == agreementNumber)
+            .Select(a => new AgreementDto
+            {
+                AgreementNumber = a.AgreementNumber,
+                DepositorInn = a.DepositorInn,
+                DepositorName = a.Depositor.Name,
+                StartDate = a.StartDate,
+                EndDate = a.EndDate
+            })
+            .FirstOrDefaultAsync();
+
+        if (agreement == null)
+        {
+            throw new NotFoundException($"Договор №{agreementNumber} не найден");
+        }
+
+        return agreement;
+    }
+
 }
