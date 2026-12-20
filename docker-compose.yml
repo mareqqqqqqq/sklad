@@ -1,19 +1,40 @@
 services:
-  postgres: 
+  postgres:
     image: postgres:18
     container_name: warehouse-postgres
-    environment: 
+    environment:
       POSTGRES_DB: warehouse
       POSTGRES_USER: warehouse
       POSTGRES_PASSWORD: warehouse
-    ports: 
+    ports:
       - "5433:5432"
-    volumes: 
+    volumes:
       - pgdata:/var/lib/postgresql
-    healthcheck: 
-      test: ["CMD-SHELL", "pg_isready -U warehouse -d warehouse -d warehouse"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U warehouse -d warehouse"]
       interval: 5s
       timeout: 3s
       retries: 10
-volumes: 
+
+  api:
+    build: ./src/Warehouse.Api
+    container_name: warehouse-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=warehouse;Username=warehouse;Password=warehouse"
+    ports:
+      - "5225:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    container_name: warehouse-web
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
   pgdata:

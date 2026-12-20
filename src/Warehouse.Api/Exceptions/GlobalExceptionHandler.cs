@@ -14,6 +14,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Не найдено"),
             ConflictException => (StatusCodes.Status409Conflict, "Конфликт"), 
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, "Не авторизован"),
             _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера")
         };
 

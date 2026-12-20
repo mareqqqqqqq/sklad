@@ -18,6 +18,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<BaseRate> BaseRates => Set<BaseRate>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<EmployeePosition> EmployeePositions => Set<EmployeePosition>();
+    public DbSet<Zone> Zones => Set<Zone>();
+    public DbSet<Row> Rows => Set<Row>();
+    public DbSet<Rack> Racks => Set<Rack>();
+    public DbSet<Tier> Tiers => Set<Tier>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

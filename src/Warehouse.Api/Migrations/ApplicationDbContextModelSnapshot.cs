@@ -183,6 +183,11 @@ namespace Warehouse.Api.Migrations
                         .HasColumnType("date")
                         .HasColumnName("hire_date");
 
+                    b.Property<string>("PasswordHash")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("password_hash");
+
                     b.HasKey("PersonnelNumber")
                         .HasName("pk_employees");
 
@@ -255,6 +260,54 @@ namespace Warehouse.Api.Migrations
                     b.ToTable("positions", null, t =>
                         {
                             t.HasCheckConstraint("ck_position_code", "position_code > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.Rack", b =>
+                {
+                    b.Property<string>("ZoneNumber")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zone_number");
+
+                    b.Property<int>("RowNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("row_number");
+
+                    b.Property<int>("RackNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("rack_number");
+
+                    b.Property<DateOnly?>("LastInspectionDate")
+                        .HasColumnType("date")
+                        .HasColumnName("last_inspection_date");
+
+                    b.HasKey("ZoneNumber", "RowNumber", "RackNumber")
+                        .HasName("pk_racks");
+
+                    b.ToTable("racks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_rack_number", "rack_number > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.Row", b =>
+                {
+                    b.Property<string>("ZoneNumber")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zone_number");
+
+                    b.Property<int>("RowNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("row_number");
+
+                    b.HasKey("ZoneNumber", "RowNumber")
+                        .HasName("pk_rows");
+
+                    b.ToTable("rows", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_row_number", "row_number > 0");
                         });
                 });
 
@@ -345,6 +398,80 @@ namespace Warehouse.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Warehouse.Api.Models.Tier", b =>
+                {
+                    b.Property<string>("ZoneNumber")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zone_number");
+
+                    b.Property<int>("RowNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("row_number");
+
+                    b.Property<int>("RackNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("rack_number");
+
+                    b.Property<int>("TierNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("tier_number");
+
+                    b.Property<int>("CellDepth")
+                        .HasColumnType("integer")
+                        .HasColumnName("cell_depth");
+
+                    b.Property<int>("CellHeight")
+                        .HasColumnType("integer")
+                        .HasColumnName("cell_height");
+
+                    b.Property<int>("CellLength")
+                        .HasColumnType("integer")
+                        .HasColumnName("cell_length");
+
+                    b.Property<int>("CellLoadCapacity")
+                        .HasColumnType("integer")
+                        .HasColumnName("cell_load_capacity");
+
+                    b.HasKey("ZoneNumber", "RowNumber", "RackNumber", "TierNumber")
+                        .HasName("pk_tiers");
+
+                    b.ToTable("tiers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_tier_cell_load_capacity", "cell_load_capacity > 0");
+
+                            t.HasCheckConstraint("ck_tier_cell_size", "cell_length > 0 AND cell_depth > 0 AND cell_height > 0");
+
+                            t.HasCheckConstraint("ck_tier_number", "tier_number > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.Zone", b =>
+                {
+                    b.Property<string>("ZoneNumber")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zone_number");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("StorageModeCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("storage_mode_code");
+
+                    b.HasKey("ZoneNumber")
+                        .HasName("pk_zones");
+
+                    b.HasIndex("StorageModeCode")
+                        .HasDatabaseName("ix_zones_storage_mode_code");
+
+                    b.ToTable("zones", (string)null);
+                });
+
             modelBuilder.Entity("Warehouse.Api.Models.BaseRate", b =>
                 {
                     b.HasOne("Warehouse.Api.Models.CellType", "CellType")
@@ -387,6 +514,30 @@ namespace Warehouse.Api.Migrations
                     b.Navigation("Position");
                 });
 
+            modelBuilder.Entity("Warehouse.Api.Models.Rack", b =>
+                {
+                    b.HasOne("Warehouse.Api.Models.Row", "Row")
+                        .WithMany("Racks")
+                        .HasForeignKey("ZoneNumber", "RowNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_racks_rows_zone_number_row_number");
+
+                    b.Navigation("Row");
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.Row", b =>
+                {
+                    b.HasOne("Warehouse.Api.Models.Zone", "Zone")
+                        .WithMany("Rows")
+                        .HasForeignKey("ZoneNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rows_zones_zone_number");
+
+                    b.Navigation("Zone");
+                });
+
             modelBuilder.Entity("Warehouse.Api.Models.StorageAgreement", b =>
                 {
                     b.HasOne("Warehouse.Api.Models.Depositor", "Depositor")
@@ -399,9 +550,48 @@ namespace Warehouse.Api.Migrations
                     b.Navigation("Depositor");
                 });
 
+            modelBuilder.Entity("Warehouse.Api.Models.Tier", b =>
+                {
+                    b.HasOne("Warehouse.Api.Models.Rack", "Rack")
+                        .WithMany("Tiers")
+                        .HasForeignKey("ZoneNumber", "RowNumber", "RackNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tiers_racks_zone_number_row_number_rack_number");
+
+                    b.Navigation("Rack");
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.Zone", b =>
+                {
+                    b.HasOne("Warehouse.Api.Models.StorageMode", "StorageMode")
+                        .WithMany()
+                        .HasForeignKey("StorageModeCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_zones_storage_modes_storage_mode_code");
+
+                    b.Navigation("StorageMode");
+                });
+
             modelBuilder.Entity("Warehouse.Api.Models.Depositor", b =>
                 {
                     b.Navigation("StorageAgreements");
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.Rack", b =>
+                {
+                    b.Navigation("Tiers");
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.Row", b =>
+                {
+                    b.Navigation("Racks");
+                });
+
+            modelBuilder.Entity("Warehouse.Api.Models.Zone", b =>
+                {
+                    b.Navigation("Rows");
                 });
 #pragma warning restore 612, 618
         }
