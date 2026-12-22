@@ -1,7 +1,15 @@
 using Microsoft.EntityFrameworkCore; 
 using Warehouse.Api.Data;
-using Warehouse.Api.Services; 
-using Warehouse.Api.Exceptions;
+using Warehouse.Api.Features.Agreements;
+using Warehouse.Api.Features.Auth;
+using Warehouse.Api.Features.BaseRates;
+using Warehouse.Api.Features.CellTypes;
+using Warehouse.Api.Features.Depositors;
+using Warehouse.Api.Features.Employees;
+using Warehouse.Api.Features.Positions;
+using Warehouse.Api.Features.StorageModes;
+using Warehouse.Api.Features.WarehouseLayout; 
+using Warehouse.Api.Common.Exceptions;
 using System.Text; 
 using Microsoft.AspNetCore.Authentication.JwtBearer; 
 using Microsoft.IdentityModel.Tokens;
