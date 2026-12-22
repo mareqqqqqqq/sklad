@@ -16,6 +16,11 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IDepositorService, DepositorService>();
+builder.Services.AddScoped<IAgreementService, AgreementService>();
+builder.Services.AddScoped<IStorageModeService, StorageModeService>();
+builder.Services.AddScoped<ICellTypeService, CellTypeService>();
+builder.Services.AddScoped<IPositionService, PositionService>();
+builder.Services.AddScoped<IBaseRateService, BaseRateService>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<IWarehouseLayoutService, WarehouseLayoutService>();
 builder.Services.AddScoped<ITokenService, TokenService>();

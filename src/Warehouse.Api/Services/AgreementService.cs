@@ -1,6 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.JSInterop.Infrastructure;
-
 using Warehouse.Api.Data;
 using Warehouse.Api.Dtos;
 using Warehouse.Api.Exceptions;

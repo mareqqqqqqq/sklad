@@ -11,7 +11,7 @@ public class AgreementDto
     public DateOnly? EndDate { get; set; }
 }
 
-public class CreateAgreementDto
+public class CreateAgreementDto : IValidatableObject
 {
     [MaxLength(20)] 
     public string AgreementNumber { get; set; } = string.Empty;
@@ -23,4 +23,14 @@ public class CreateAgreementDto
     public DateOnly? StartDate { get; set; }
     
     public DateOnly? EndDate { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (StartDate.HasValue && EndDate.HasValue && EndDate.Value < StartDate.Value)
+        {
+            yield return new ValidationResult(
+                $"Дата окончания {EndDate.Value:dd.MM.yyyy} не может быть раньше даты начала {StartDate.Value:dd.MM.yyyy}",
+                new[] { nameof(EndDate) });
+        }
+    }
 }

@@ -3,7 +3,8 @@
 ### Список всех клиентов
 GET {{host}}/api/depositors
 
-GET {{host}/api/depositors/0000000}
+### Клиент с некорректным ИНН (ждём 404)
+GET {{host}}/api/depositors/0000000
 
 ### Создать клиента
 POST {{host}}/api/depositors
@@ -24,3 +25,195 @@ GET {{host}}/api/depositors/0000000000
 
 ### Удалить клиента
 DELETE {{host}}/api/depositors/7701234567
+
+### Создать договор (клиент 7701234567 должен существовать)
+POST {{host}}/api/agreements
+Content-Type: application/json
+
+{
+  "agreementNumber": "Д-2026-001",
+  "depositorInn": "7701234567",
+  "startDate": "2026-01-01",
+  "endDate": "2026-12-31"
+}
+
+### Договор с датой окончания раньше даты начала (ждём 400)
+POST {{host}}/api/agreements
+Content-Type: application/json
+
+{
+  "agreementNumber": "Д-2026-002",
+  "depositorInn": "7701234567",
+  "startDate": "2026-06-01",
+  "endDate": "2026-01-01"
+}
+
+### Повторный договор с тем же номером (ждём 409)
+POST {{host}}/api/agreements
+Content-Type: application/json
+
+{
+  "agreementNumber": "Д-2026-001",
+  "depositorInn": "7701234567",
+  "startDate": "2026-01-01"
+}
+
+### Список всех договоров
+GET {{host}}/api/agreements
+
+### Договоры клиента
+GET {{host}}/api/agreements?depositorInn=7701234567
+
+### Получить договор по номеру
+GET {{host}}/api/agreements/Д-2026-001
+
+### Несуществующий договор (ждём 404)
+GET {{host}}/api/agreements/НЕТ-ТАКОГО
+
+### Создать режим хранения
+POST {{host}}/api/storage-modes
+Content-Type: application/json
+
+{
+  "name": "Холодильник",
+  "minTemperature": 2.0,
+  "maxTemperature": 8.0,
+  "minHumidity": 40,
+  "maxHumidity": 70
+}
+
+### Режим хранения с неверными диапазонами (ждём 400)
+POST {{host}}/api/storage-modes
+Content-Type: application/json
+
+{
+  "name": "Ошибочный",
+  "minTemperature": 10.0,
+  "maxTemperature": 5.0,
+  "minHumidity": 80,
+  "maxHumidity": 120
+}
+
+### Повторный режим хранения с тем же названием (ждём 409)
+POST {{host}}/api/storage-modes
+Content-Type: application/json
+
+{
+  "name": "Холодильник",
+  "minTemperature": 0.0,
+  "maxTemperature": 4.0,
+  "minHumidity": 30,
+  "maxHumidity": 60
+}
+
+### Список режимов хранения
+GET {{host}}/api/storage-modes
+
+### Получить режим хранения по коду
+GET {{host}}/api/storage-modes/1
+
+### Несуществующий режим хранения (ждём 404)
+GET {{host}}/api/storage-modes/999999
+
+### Создать тип ячейки
+POST {{host}}/api/cell-types
+Content-Type: application/json
+
+{
+  "name": "Стеллажная малая",
+  "maxLength": 1200,
+  "maxWidth": 800,
+  "maxHeight": 1000,
+  "loadCapacity": 500,
+  "kind": "Rack"
+}
+
+### Повторный тип ячейки с тем же названием (ждём 409)
+POST {{host}}/api/cell-types
+Content-Type: application/json
+
+{
+  "name": "Стеллажная малая",
+  "maxLength": 1000,
+  "maxWidth": 600,
+  "maxHeight": 800,
+  "loadCapacity": 300,
+  "kind": "Floor"
+}
+
+### Список типов ячеек
+GET {{host}}/api/cell-types
+
+### Получить тип ячейки по коду
+GET {{host}}/api/cell-types/1
+
+### Несуществующий тип ячейки (ждём 404)
+GET {{host}}/api/cell-types/999999
+
+### Создать должность
+POST {{host}}/api/positions
+Content-Type: application/json
+
+{
+  "name": "Кладовщик"
+}
+
+### Повторная должность с тем же названием (ждём 409)
+POST {{host}}/api/positions
+Content-Type: application/json
+
+{
+  "name": "Кладовщик"
+}
+
+### Список должностей
+GET {{host}}/api/positions
+
+### Получить должность по коду
+GET {{host}}/api/positions/1
+
+### Несуществующая должность (ждём 404)
+GET {{host}}/api/positions/999999
+
+### Создать базовый тариф (тип ячейки 1 и режим хранения 1 должны существовать)
+POST {{host}}/api/base-rates
+Content-Type: application/json
+
+{
+  "cellTypeCode": 1,
+  "storageModeCode": 1,
+  "startDate": "2026-01-01",
+  "endDate": "2026-12-31",
+  "pricePerDay": 150.00
+}
+
+### Повторный тариф с той же тройкой (ждём 409)
+POST {{host}}/api/base-rates
+Content-Type: application/json
+
+{
+  "cellTypeCode": 1,
+  "storageModeCode": 1,
+  "startDate": "2026-01-01",
+  "pricePerDay": 200.00
+}
+
+### Тариф с несуществующим типом ячейки (ждём 404)
+POST {{host}}/api/base-rates
+Content-Type: application/json
+
+{
+  "cellTypeCode": 999999,
+  "storageModeCode": 1,
+  "startDate": "2026-01-01",
+  "pricePerDay": 150.00
+}
+
+### Список базовых тарифов
+GET {{host}}/api/base-rates
+
+### Получить базовый тариф по коду
+GET {{host}}/api/base-rates/1
+
+### Несуществующий базовый тариф (ждём 404)
+GET {{host}}/api/base-rates/999999
